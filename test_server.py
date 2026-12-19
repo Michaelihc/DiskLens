@@ -36,9 +36,22 @@ class NavigationTests(unittest.TestCase):
         self.assertEqual(self.request(Host="localhost:8765"), 200)
         self.assertEqual(self.request("/status", **{"Sec-Fetch-Site": "same-origin"}), 200)
 
+    def test_local_forwarding(self):
+        for host in ["localhost:50686", "127.0.0.1:49152"]:
+            self.assertEqual(self.request(Host=host), 200)
+            self.assertEqual(self.request("/status", Host=host), 403)
+            self.assertEqual(
+                self.request("/status", Host=host, **{"Sec-Fetch-Site": "same-origin"}),
+                200,
+            )
+
     def test_reject_other_hosts_and_embeds(self):
         for headers in [
             {"Host": "example.org:8765"},
+            {"Host": "localhost.example.org:50686"},
+            {"Host": "localhost:0"},
+            {"Host": "localhost:65536"},
+            {"Host": "127.0.0.1:123@other"},
             {"Sec-Fetch-Dest": "iframe"},
             {"Sec-Fetch-Mode": "cors"},
         ]:
