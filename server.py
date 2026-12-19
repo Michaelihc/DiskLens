@@ -33,9 +33,25 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def allowed(self):
+        # Local port forwarders can assign a different browser-facing port.
+        host, _, port = self.headers.get("Host", "").partition(":")
+        if host.lower() not in ("127.0.0.1", "localhost"):
+            return False
+        if not (
+            1 <= len(port) <= 5
+            and port.isascii()
+            and port.isdigit()
+            and 1 <= int(port) <= 65535
+        ):
+            return False
+        if self.headers.get("Sec-Fetch-Site") != "cross-site":
+            return True
+        # A link from another app may open the UI, but cannot read the index.
         return (
-            self.headers.get("Host") in ("127.0.0.1:8765", "localhost:8765")
-            and self.headers.get("Sec-Fetch-Site") != "cross-site"
+            self.command == "GET"
+            and self.path == "/"
+            and self.headers.get("Sec-Fetch-Mode") == "navigate"
+            and self.headers.get("Sec-Fetch-Dest") == "document"
         )
 
     def do_GET(self):
