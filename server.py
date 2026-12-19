@@ -33,9 +33,16 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def allowed(self):
+        if self.headers.get("Host") not in ("127.0.0.1:8765", "localhost:8765"):
+            return False
+        if self.headers.get("Sec-Fetch-Site") != "cross-site":
+            return True
+        # A link from another app may open the UI, but cannot read the index.
         return (
-            self.headers.get("Host") in ("127.0.0.1:8765", "localhost:8765")
-            and self.headers.get("Sec-Fetch-Site") != "cross-site"
+            self.command == "GET"
+            and self.path == "/"
+            and self.headers.get("Sec-Fetch-Mode") == "navigate"
+            and self.headers.get("Sec-Fetch-Dest") == "document"
         )
 
     def do_GET(self):
