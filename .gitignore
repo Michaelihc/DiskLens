@@ -1,0 +1,6 @@
+*.json
+*.jsonl
+*.log
+__pycache__/
+.venv/
+.ruff_cache/

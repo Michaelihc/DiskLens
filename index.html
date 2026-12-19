@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>DiskLens · C drive</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #192e32;
+      background: #f8faf9;
+      font:
+        14px/1.5 "Segoe UI",
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      width: min(1220px, 94%);
+      margin: auto;
+    }
+    header,
+    .row,
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding: 18px 0;
+      border-bottom: 1px solid #dae2df;
+    }
+    b {
+      font-weight: 600;
+    }
+    strong {
+      font-size: 21px;
+      letter-spacing: -0.8px;
+    }
+    small,
+    #meta,
+    details {
+      color: #54696b;
+      font-size: 13px;
+    }
+    .push {
+      margin-left: auto;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      color: inherit;
+      background: white;
+      border: 1px solid #cdd9d7;
+      padding: 8px 13px;
+      border-radius: 7px;
+      max-width: 100%;
+    }
+    button,
+    select,
+    summary {
+      cursor: pointer;
+    }
+    button:hover,
+    button.active {
+      background: #dff3ee;
+      color: #075e54;
+    }
+    button:disabled {
+      opacity: 0.6;
+    }
+    #refresh {
+      background: #08685e;
+      color: white;
+      border: 0;
+      font-weight: 600;
+    }
+    #refresh:hover {
+      background: #075149;
+    }
+    h1 {
+      font-size: 32px;
+      letter-spacing: -1px;
+      margin: 0;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 5%;
+      padding: 28px 0;
+    }
+    section > div {
+      min-width: 0;
+    }
+    .bar {
+      display: flex;
+      background: #e2e9e7;
+      height: 12px;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 11px 0;
+    }
+    .bar i {
+      background: #139884;
+      transition: width 0.4s;
+    }
+    #used {
+      background: #21454d;
+    }
+    #map {
+      height: 230px;
+      position: relative;
+      margin: 12px 0 22px;
+    }
+    #map button {
+      position: absolute;
+      text-align: left;
+      border: 2px solid #f8faf9;
+      color: white;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      padding: 0 10px;
+      font-weight: 600;
+      transition: filter 0.16s;
+    }
+    #map button:hover {
+      filter: brightness(1.18);
+    }
+    #map span {
+      font-size: 12px;
+      font-weight: 400;
+      display: block;
+    }
+    nav {
+      gap: 20px;
+      border-bottom: 1px solid #d5dfdd;
+    }
+    nav button,
+    #crumb button {
+      background: none;
+      border: 0;
+      border-radius: 0;
+      padding: 10px 0;
+      font-weight: 600;
+    }
+    nav button.active {
+      background: none;
+      border-bottom: 3px solid #087366;
+    }
+    #crumb button {
+      padding: 0;
+      overflow-wrap: anywhere;
+      color: #08685e;
+    }
+    #filters {
+      margin: 16px 0;
+      gap: 8px;
+    }
+    #filters input {
+      flex: 1;
+      min-width: 140px;
+    }
+    .item {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr) 170px 110px 110px;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 6px;
+      border-bottom: 1px solid #e0e7e5;
+    }
+    .item:hover {
+      background: #edf4f2;
+    }
+    .item button {
+      border: 0;
+      background: none;
+      padding: 0;
+      font-weight: 600;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+    .item small {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+    .num {
+      text-align: right;
+      font-weight: 600;
+    }
+    .tag {
+      color: #15675d;
+      font-size: 13px;
+    }
+    .item input {
+      accent-color: #087366;
+      width: 17px;
+      height: 17px;
+      cursor: pointer;
+    }
+    details {
+      margin: 14px 0 32px;
+    }
+    #note {
+      margin-bottom: 9px;
+      color: #466166;
+    }
+    #more {
+      margin: 12px 0;
+    }
+    #logo {
+      background: #09685e;
+      border-radius: 7px;
+      padding: 6px;
+    }
+    #hint {
+      font-weight: 500;
+    }
+    #live {
+      color: #087366;
+    }
+    #list {
+      min-height: 80px;
+    }
+    #reset {
+      padding: 2px 7px;
+      font-size: 12px;
+    }
+    @media (max-width: 760px) {
+      section {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 16px 0;
+      }
+      .item {
+        grid-template-columns: 24px minmax(0, 1fr) auto;
+        gap: 4px;
+      }
+      .item .tag {
+        grid-column: 2;
+      }
+      .num {
+        grid-column: 3;
+        grid-row: 1;
+      }
+      nav {
+        gap: 10px;
+      }
+      nav button {
+        padding: 6px 0;
+      }
+      #map {
+        height: 200px;
+      }
+      h1 {
+        font-size: 25px;
+      }
+      #meta {
+        order: 3;
+        margin: 0;
+        width: 100%;
+      }
+      #refresh {
+        margin-left: auto;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <svg id="logo" width="32" height="32" viewBox="0 0 20 20" fill="white">
+        <rect x="1" y="1" width="8" height="18" rx="2" />
+        <rect x="11" y="1" width="8" height="10" rx="2" />
+        <rect x="11" y="13" width="8" height="6" rx="2" /></svg
+      ><strong>DiskLens</strong><small>Read only</small>
+      <div class="push" id="meta"></div>
+      <button id="refresh">↻ &nbsp; Rescan drive</button>
+    </header>
+    <section>
+      <div>
+        <div class="row">
+          <h1 id="free"></h1>
+          <small class="push" id="capacity"></small>
+        </div>
+        <div class="bar"><i id="used"></i></div>
+        <div class="row">
+          <b id="usage"></b
+          ><small id="live" class="push">● Live capacity</small>
+        </div>
+      </div>
+      <div>
+        <div class="row">
+          <h1 id="goal">0 GB</h1>
+          <small class="push">of 1 TB target</small>
+        </div>
+        <div class="bar"><i id="planned"></i></div>
+        <div class="row">
+          <small id="remaining">Estimate only</small
+          ><button class="push" id="reset">Clear plan</button>
+        </div>
+      </div>
+    </section>
+    <div class="row">
+      <b id="crumb">Choose Rescan drive to start</b
+      ><small class="push" id="hint">Select a folder to explore</small>
+    </div>
+    <div id="map"></div>
+    <nav id="tabs"></nav>
+    <div id="filters" class="row">
+      <input
+        type="search"
+        id="q"
+        placeholder="Search paths"
+        aria-label="Search paths"
+      /><select id="kind" aria-label="Category"></select
+      ><select id="age" aria-label="Modification age">
+        <option value="0">Any age</option>
+        <option value="30">30+ days old</option>
+        <option value="90">90+ days old</option>
+        <option value="180">180+ days old</option>
+        <option value="365">1+ year old</option></select
+      ><select id="sort" aria-label="Sort">
+        <option>Largest first</option>
+        <option>Oldest first</option>
+        <option>Newest first</option>
+      </select>
+    </div>
+    <div class="row">
+      <div id="note"></div>
+      <button id="bulk" class="push" hidden>Add results to plan</button>
+    </div>
+    <div id="list"></div>
+    <button id="more" hidden>Show more</button>
+    <details>
+      <summary>Scan coverage and estimates</summary>
+      <p id="coverage"></p>
+      Decimal units. Categories are estimates based on names and paths. The map
+      shows indexed space only. Dates show last modification, using the newest
+      visible file for folders. Old dates and path labels do not establish
+      disuse. Sizes use file lengths with adjustments for compressed and sparse
+      files. Shared files may free less. Selection stays in this tab and resets
+      on a new scan. No files can be removed here.
+    </details>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      fmt = (b) =>
+        b >= 1e12
+          ? (b / 1e12).toFixed(2) + " TB"
+          : b >= 1e9
+            ? (b / 1e9).toFixed(1) + " GB"
+            : Math.round(b / 1e6) + " MB",
+      el = (tag, s) => {
+        let e = document.createElement(tag);
+        e.textContent = s;
+        return e;
+      },
+      btn = (s, f) => {
+        let e = el("button", s);
+        e.onclick = f;
+        return e;
+      };
+  </script>
+  <script>
+    let rows = [],
+      dict,
+      root,
+      folder,
+      version,
+      tab = "Review",
+      limit = 60,
+      plan = new Set(),
+      now;
+    const tabs = [
+        "Review",
+        "Explore",
+        "Large files",
+        "Stale files",
+        "Incomplete",
+        "Plan",
+      ],
+      sum = (a) => a.reduce((s, r) => s + r.b, 0),
+      parent = (p) =>
+        p.length <= 3 ? "" : p.slice(0, Math.max(3, p.lastIndexOf("\\"))),
+      under = (p, d) => p.startsWith(d.endsWith("\\") ? d : d + "\\");
+    function openFolder(r) {
+      if (!r.n) return;
+      folder = r;
+      switchTo("Explore");
+      map();
+    }
+    function switchTo(t) {
+      tab = t;
+      $("q").value = "";
+      $("age").value = 0;
+      $("kind").selectedIndex = 0;
+      limit = 60;
+      draw();
+    }
+    function map() {
+      if (!folder) return;
+      let chain = [];
+      for (let r = folder; r; r = dict.get(parent(r.p)))
+        chain.unshift(btn(r.name, () => openFolder(r)));
+      $("crumb").replaceChildren(
+        ...chain.flatMap((x, i) => (i ? ["  /  ", x] : [x])),
+      );
+      let box = $("map");
+      box.replaceChildren();
+      let a = folder.children.slice(0, 12),
+        other = folder.b - sum(a);
+      if (other > 0) a.push({ name: "Other contents", b: other });
+      const colors = [
+        "#105e60",
+        "#247d74",
+        "#32536a",
+        "#447886",
+        "#586885",
+        "#377068",
+        "#446180",
+        "#3a737b",
+        "#285464",
+        "#46697a",
+        "#317671",
+        "#395963",
+        "#627779",
+      ];
+      function tile(a, x, y, w, h) {
+        if (!a.length) return;
+        if (a.length === 1) {
+          let r = a[0],
+            e = btn(w > 58 && h > 25 ? r.name : "", () =>
+              r.n ? openFolder(r) : showFile(r),
+            );
+          if (w > 65 && h > 46) e.append(el("span", fmt(r.b)));
+          e.title = (r.p || r.name) + " · " + fmt(r.b);
+          e.setAttribute("aria-label", e.title);
+          Object.assign(e.style, {
+            left: x + "px",
+            top: y + "px",
+            width: w + "px",
+            height: h + "px",
+            padding: w < 50 ? "0" : "0 10px",
+            background: r.p ? colors[box.childElementCount] : "#77878b",
+          });
+          box.append(e);
+          return;
+        }
+        let total = sum(a),
+          k = 1;
+        while (k < a.length - 1 && sum(a.slice(0, k)) + a[k].b / 2 < total / 2)
+          k++;
+        let l = a.slice(0, k),
+          rr = a.slice(k),
+          f = sum(l) / total;
+        if (w >= h) {
+          tile(l, x, y, w * f, h);
+          tile(rr, x + w * f, y, w * (1 - f), h);
+        } else {
+          tile(l, x, y, w, h * f);
+          tile(rr, x, y + h * f, w, h * (1 - f));
+        }
+      }
+      tile(a, 0, 0, box.clientWidth, box.clientHeight);
+      $("hint").textContent =
+        fmt(folder.b) +
+        ($("hint").title ? " adjusted · " : " · ") +
+        folder.n.toLocaleString() +
+        " files";
+    }
+    function showFile(r) {
+      switchTo("Explore");
+      if (r.p) $("q").value = r.p;
+      draw();
+    }
+    function toggle(r) {
+      if (plan.has(r)) plan.delete(r);
+      else {
+        for (let s of plan)
+          if (under(s.p, r.p) || under(r.p, s.p)) plan.delete(s);
+        plan.add(r);
+      }
+      draw();
+    }
+    function draw() {
+      if (!folder) return;
+      let budget = sum([...plan]);
+      $("goal").textContent = fmt(budget);
+      $("planned").style.width = Math.min(100, budget / 1e10) + "%";
+      $("remaining").textContent =
+        plan.size +
+        " selected · " +
+        (budget >= 1e12 ? "Target modeled" : fmt(1e12 - budget) + " to go");
+      $("tabs").replaceChildren(
+        ...tabs.map((t) => {
+          let e = btn(t, () => switchTo(t));
+          e.className = t === tab ? "active" : "";
+          return e;
+        }),
+      );
+      let query = $("q").value.toLowerCase(),
+        days = +$("age").value,
+        kind = $("kind").value;
+      let a =
+        tab === "Incomplete"
+          ? rows.filter(
+              (r) =>
+                r.kind === "Steam download" ||
+                (!r.n && /\.(part|partial|crdownload|download)$/i.test(r.p)),
+            )
+          : tab === "Plan"
+            ? [...plan]
+            : tab === "Explore"
+              ? query
+                ? rows.filter((r) => under(r.p, folder.p))
+                : folder.children
+              : tab === "Review"
+                ? rows.filter((r) => r.review)
+                : rows.filter(
+                    (r) =>
+                      !r.n &&
+                      r.b >= 5e7 &&
+                      (tab !== "Stale files" || r.t < now - 90 * 86400),
+                  );
+      a = a.filter(
+        (r) =>
+          r.p.toLowerCase().includes(query) &&
+          (!days || r.t <= now - days * 86400) &&
+          (!kind || kind === r.kind),
+      );
+      a.sort(
+        [(a, b) => b.b - a.b, (a, b) => a.t - b.t, (a, b) => b.t - a.t][
+          $("sort").selectedIndex
+        ],
+      );
+      for (let opt of $("kind").options) {
+        if (!opt.value) continue;
+        opt.textContent =
+          opt.value +
+          (tab === "Review"
+            ? " · " +
+              fmt(sum(rows.filter((r) => r.review && r.kind === opt.value)))
+            : "");
+        opt.hidden =
+          tab === "Review" &&
+          !rows.some((r) => r.review && r.kind === opt.value);
+      }
+      $("note").textContent =
+        a.length.toLocaleString() +
+        " results" +
+        (tab === "Explore" && query ? "" : " · " + fmt(sum(a))) +
+        "   /   " +
+        {
+          Incomplete:
+            "Possible partial downloads including archived copies. Check transfer status.",
+          Review:
+            "Review only. Filter by category or select rows to model savings.",
+          Explore: "Folders and files ≥50 MB. Search includes descendants.",
+          "Large files": "Files ≥50 MB across C:",
+          "Stale files": "Files ≥50 MB unchanged for at least 90 days.",
+          Plan: "Selecting a parent or child replaces overlapping selections.",
+        }[tab];
+      $("bulk").hidden = tab !== "Review" || !a.length;
+      $("bulk").onclick = () => {
+        for (let r of a) {
+          for (let s of plan)
+            if (under(s.p, r.p) || under(r.p, s.p)) plan.delete(s);
+          plan.add(r);
+        }
+        draw();
+      };
+      $("list").replaceChildren();
+      for (let r of a.slice(0, limit)) {
+        let line = el("div", "");
+        line.className = "item";
+        let check = el("input", "");
+        check.type = "checkbox";
+        check.checked = plan.has(r);
+        check.setAttribute("aria-label", "Model " + r.name);
+        check.onchange = () => toggle(r);
+        let title = el("div", ""),
+          name = r.n
+            ? btn("▸  " + r.name, () => openFolder(r))
+            : el("b", r.name);
+        name.style.overflowWrap = "anywhere";
+        title.append(name, el("small", r.p));
+        let tag = el("span", r.kind);
+        let advice = {
+          "Mixed contents": "Inspect contents first",
+          Diagnostics: "Check debugging needs",
+          "Recycle Bin": "Check for items to restore",
+          "Installed app": "Use launcher to uninstall",
+          "Crash dump": "Keep if debugging",
+          "Steam download": "Check queue in Steam",
+          Managed: "Use system or app settings",
+          "Partial / temp": "Check active downloads",
+          Cache: "Verify app can rebuild",
+          Dependencies: "Check lockfile and local edits",
+          "Build / temp": "Check active jobs and outputs",
+          "Backup / copy": "Verify another copy",
+          Package: "Check source availability",
+          "Virtual disk": "Inspect inside Docker or WSL",
+          Video: "Check for original footage",
+        };
+        if (advice[r.kind]) tag.append(el("small", advice[r.kind]));
+        tag.className = "tag";
+        let num = el("div", fmt(r.b));
+        num.className = "num";
+        line.append(
+          check,
+          title,
+          tag,
+          el("small", new Date(r.t * 1000).toLocaleDateString("en-CA")),
+          num,
+        );
+        $("list").append(line);
+      }
+      $("more").hidden = a.length <= limit;
+    }
+    $("more").onclick = () => {
+      limit += 60;
+      draw();
+    };
+    $("reset").onclick = () => {
+      plan.clear();
+      draw();
+    };
+    for (let id of ["kind", "q", "age", "sort"])
+      $(id).oninput = () => {
+        limit = 60;
+        draw();
+      };
+    window.onresize = map;
+  </script>
+  <script>
+    function category(r) {
+      let s = r.name.toLowerCase(),
+        p = r.p.toLowerCase();
+      if (s === "$recycle.bin") return "Recycle Bin";
+      if (!r.n && /\.(log|binlog|etl)$/i.test(s)) return "Diagnostics";
+      if (r.n && ["tmp", "temp", ".cache"].includes(s)) return "Mixed contents";
+      if (s === "memory.dmp") return "Crash dump";
+      if (p.endsWith("\\steamapps\\downloading")) return "Steam download";
+      if (/\\steamapps\\common\\[^\\]+$/.test(p)) return "Installed app";
+      if (s === "v3-cache" && p.includes("nuget")) return "Cache";
+      if (
+        /^c:\\(windows|program files( \(x86\))?|programdata)(\\|$)/.test(p) ||
+        s.endsWith(".sys")
+      )
+        return "Managed";
+      if (!r.n && /\.(partial|part|crdownload|download|tmp)$/.test(s))
+        return "Partial / temp";
+      if (
+        /^(cache|caches|\.cache|code cache|gpucache|npm-cache|_cacache|pip\\cache|dxcache|glcache|shadercache|deriveddatacache|http-cache|\.parcel-cache|\.turbo|\.vite|\.next|\.svelte-kit|__pycache__)$/.test(
+          s,
+        )
+      )
+        return "Cache";
+      if (
+        [
+          "pnpm-cache",
+          "d3dscache",
+          "ms-playwright",
+          "pip-cache",
+          "yarn-cache",
+          "electron-builder-cache",
+        ].includes(s) ||
+        /\\(pip|yarn)\\cache$/.test(p)
+      )
+        return "Cache";
+      if (s === "node_modules" || s === ".venv") return "Dependencies";
+      if (
+        /^(temp|tmp|crashdumps|test-results|\.godot|intermediate|\.gradle)$/.test(
+          s,
+        ) ||
+        /\.(dmp|mdmp)$/.test(s)
+      )
+        return "Build / temp";
+      if (/backup|archive| - copy|\.bak$|\.old$/.test(s))
+        return "Backup / copy";
+      if (
+        !r.n &&
+        /\.(zip|tar|rar|7z|iso|gz|msi|exe)$/.test(s) &&
+        /\\(downloads|desktop|documents)\\/.test(p)
+      )
+        return "Package";
+      if (!r.n && /\.(vhdx?|vmdk|qcow2)$/.test(s)) return "Virtual disk";
+      if (!r.n && /\.(mp4|mov|mkv|avi|webm)$/.test(s)) return "Video";
+      return r.n ? "Folder" : "File";
+    }
+    function install(data) {
+      $("hint").title = data.adjusted
+        ? "Prior scan adjusted for completed cleanup"
+        : "";
+      now = data.stamp;
+      plan.clear();
+      rows = data.rows.map(([p, b, t, n]) => ({
+        p,
+        b,
+        t,
+        n,
+        name: p.split("\\").pop() || "C:\\",
+        children: [],
+      }));
+      dict = new Map(rows.map((r) => [r.p, r]));
+      root = folder = dict.get("C:\\");
+      for (let r of rows) {
+        let par = dict.get(parent(r.p));
+        par?.children.push(r);
+        r.kind = category(r);
+        r.review = !["Managed", "Folder", "File", "Mixed contents"].includes(
+          r.kind,
+        );
+      }
+      for (let r of rows)
+        for (let d = parent(r.p); d; d = parent(d))
+          if (dict.get(d)?.review) {
+            r.review = false;
+            break;
+          }
+      $("kind").replaceChildren(
+        new Option("All categories", ""),
+        ...[...new Set(rows.map((r) => r.kind))]
+          .sort()
+          .map((s) => new Option(s, s)),
+      );
+      let [errors, skip, links, miss, shared] = data.counts;
+      $("coverage").textContent =
+        fmt(root.b) +
+        " indexed in " +
+        data.duration +
+        " seconds. " +
+        errors +
+        " access errors, " +
+        skip +
+        " offline or reparse entries skipped. Hard link checks ≥1 MB excluded " +
+        fmt(links) +
+        " repeated bytes. " +
+        fmt(shared) +
+        " shared, " +
+        fmt(miss) +
+        " unchecked. Partial downloads listed from 1 MB. ";
+      map();
+      draw();
+    }
+    async function poll() {
+      try {
+        let s = await (await fetch("/status")).json(),
+          [total, used, free] = s.disk;
+        $("free").textContent = fmt(free) + " free";
+        $("usage").textContent =
+          fmt(used) + " used · " + ((used / total) * 100).toFixed(1) + "%";
+        $("capacity").textContent = "C: / " + fmt(total);
+        $("used").style.width = (used / total) * 100 + "%";
+        if (s.version && version !== s.version) {
+          install(await (await fetch("/data")).json());
+          version = s.version;
+        }
+        $("refresh").disabled = s.running;
+        $("meta").textContent =
+          s.error ||
+          (s.running
+            ? "Scanning…"
+            : !version
+              ? "Select Rescan drive to begin"
+              : "Indexed " + new Date(now * 1000).toLocaleString());
+        $("live").textContent = "● Live capacity";
+        if (root)
+          $("capacity").textContent =
+            "C: / " +
+            fmt(total) +
+            " · " +
+            fmt(Math.abs(used - root.b)) +
+            " difference from index";
+      } catch (e) {
+        console.error(e);
+        $("live").textContent = "Disconnected";
+      } finally {
+        setTimeout(poll, 5000);
+      }
+    }
+    $("refresh").onclick = async () => {
+      $("refresh").disabled = true;
+      $("meta").textContent = "Scanning…";
+      await fetch("/refresh", { method: "POST", headers: { "X-Scan": "1" } });
+    };
+    poll();
+  </script>
+</html>
